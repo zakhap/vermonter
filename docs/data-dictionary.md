@@ -79,3 +79,22 @@ none of that day; the value comes from re-sweeping.
 
 **Not every train stops.** Some rows are trains passing through without boarding. Check
 `boarding` / `deboarding` upstream if that distinction matters.
+
+## Backfill recovers only ~30% of a day
+
+Measured 2026-08-24 against 2026-08-23, a complete past day: the API listed ~154 scheduled
+stops at NYP but retained a track for only 46 of them, spread thinly across every hour
+(1-5 per hour against 6-11 scheduled). It is not a time-of-day bias; historical retention
+is simply partial.
+
+**Consequence: `watch.py` is the primary source, not `collect.py`.** A day observed live
+yields roughly three times what the same day yields if backfilled afterwards, because the
+watcher records each posting at the moment it appears rather than relying on what Amtrak
+still holds days later.
+
+This makes continuous uptime worth far more than it first appeared. A machine running the
+watcher 24/7 collects ~3x the data of one that sweeps periodically, and the difference is
+unrecoverable after ~6 days.
+
+Practical reading of the archive: days collected live are dense and days backfilled are
+sparse. Do not treat row counts across dates as comparable evidence of station activity.
