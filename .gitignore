@@ -8,3 +8,5 @@ __pycache__/
 logs/
 .playwright-mcp/
 *.mitm
+collect.log
+watch.log
