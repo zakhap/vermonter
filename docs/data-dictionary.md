@@ -50,11 +50,28 @@ says nothing about how much warning passengers got. See the correction note in
 
 ## Known caveats
 
-**Possible retention decay.** Observation counts vary more than traffic explains — Aug 18 has
-77 tracks, Aug 20 only 35, both weekdays. Whether the API thins older dates inside its window,
-or those days genuinely differ, is unresolved. Resolving it needs the same date counted twice
-on different days. If retention does decay, dates collected late are permanently partial and
-should carry lower weight in any model.
+**Retention decays at the edge — the usable window is ~6 days, not 7.** Measured directly
+on 2026-08-24 by re-fetching each stored date and comparing counts:
+
+    date         stored   refetch   verdict
+    2026-08-17       34        12   DECAYED     (day -7)
+    2026-08-18       77        77   stable      (day -6)
+    2026-08-19       69        69   stable
+    2026-08-20       35        35   stable
+    2026-08-21       55        55   stable
+    2026-08-22       48        48   stable
+    2026-08-23       46        46   stable
+
+Days -6 through 0 return exactly what we stored. Day -7 had already lost roughly two thirds
+of its rows. **Collect within 6 days, not 7.** The launchd agent runs every 6 hours, which
+leaves ample margin, but a machine offline for a week loses the tail permanently.
+
+Consequence for modelling: `2026-08-17` was backfilled on day -7 and is therefore already
+partial. It holds 34 rows where neighbouring weekdays hold 55-77. Down-weight or exclude it.
+
+**Day-to-day counts vary for real reasons too.** Aug 20 holds 35 tracks against Aug 18's 77,
+both weekdays, and Aug 20 is stable on refetch — so that gap is not decay. Cause unknown;
+possibly a service disruption.
 
 **Coverage is not uniform.** ~139 trains appear per weekday but only ~47 carry tracks at any
 moment, because a track only exists once the train has berthed. A run at 06:00 sees almost
