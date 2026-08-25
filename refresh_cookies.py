@@ -12,9 +12,21 @@ ROOT = pathlib.Path(__file__).parent
 UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) "
       "AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148")
 
+def launch(p):
+    """Prefer system Chrome; fall back to Playwright's own Chromium.
+
+    Akamai's sensor runs real browser JavaScript, so any Chromium-family browser
+    earns the cookies. Chrome is preferred only because it needs no download.
+    """
+    try:
+        return p.chromium.launch(headless=True, channel="chrome")
+    except Exception:
+        return p.chromium.launch(headless=True)
+
+
 def mint():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, channel="chrome")
+        browser = launch(p)
         ctx = browser.new_context(user_agent=UA, viewport={"width": 390, "height": 844},
                                   is_mobile=True, has_touch=True)
         page = ctx.new_page()
