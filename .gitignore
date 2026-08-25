@@ -1,0 +1,10 @@
+# Live Akamai session cookies - never commit
+headers.json
+headers.json.bak
+
+.venv/
+__pycache__/
+*.pyc
+logs/
+.playwright-mcp/
+*.mitm
